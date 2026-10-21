@@ -4,7 +4,7 @@
 
 # ChromaLib
 
-ChromaLib provides typed, reusable ICC colour transforms for Dart. It keeps
+ChromaLib provides typed, reusable ICC color transforms for Dart. It keeps
 pixel decoding and application policy outside the package, uses Little CMS when
 profile identity changes, and converts layouts directly when it does not.
 
@@ -102,6 +102,29 @@ Compile an `IccTransform` once and reuse it for several buffers with the same
 profiles, pixel layouts, and rendering options. `convertInto` writes into a
 caller-owned buffer of exactly the destination size, avoiding one allocation per
 frame or tile. Call `close` when the transform is no longer needed.
+
+## Profile data without engine initialization
+
+`IccProfileMetadata.fromBytes(bytes)` owns and inspects a v2/v4 profile without
+loading Little CMS. It validates the header and tag bounds, exposes the first
+description, optional D50 XYZ media white/black points, and a SHA-256
+`fingerprint` of the declared payload. Its `profile` can be passed directly to
+`IccTransform`, avoiding another byte copy. Metadata inspection does not prove
+that a transform can be compiled or that the profile is suitable for editing.
+
+## Typed floating buffers
+
+For float64 endpoints, `IccTransform` also accepts typed samples:
+
+* `convertFloat64` returns a new `Float64List` when both endpoints are float64.
+* `convertFloat64Into` writes into a caller-owned, non-overlapping `Float64List`.
+* `convertToFloat64` converts byte input to a float64 destination.
+* `convertFromFloat64` converts float64 input to destination bytes.
+
+These adapters preserve the configured channel and alpha layouts and handle
+little-endian storage internally. They accept sliced and read-only inputs;
+output always belongs to the caller. They do not increase Little CMS's
+calculation precision or change its extended-range transfer curves.
 
 ## Pixel contract
 

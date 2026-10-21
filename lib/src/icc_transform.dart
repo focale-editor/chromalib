@@ -124,6 +124,85 @@ final class IccTransform {
     }
   }
 
+  /// Converts little-endian pixel bytes into an owned typed floating buffer.
+  ///
+  /// The destination format must use [IccSampleType.float64]. Its channel and
+  /// alpha layout is unchanged. Storage precision does not increase Little
+  /// CMS's single-precision colour calculations.
+  Float64List convertToFloat64(Uint8List input) {
+    _requireFloat64(destinationFormat);
+    return _decodeFloat64(convert(input));
+  }
+
+  /// Converts typed floating samples into owned destination pixel bytes.
+  ///
+  /// The source format must use [IccSampleType.float64]. Input views are
+  /// borrowed on little-endian hosts and never modified.
+  Uint8List convertFromFloat64(Float64List input) {
+    _requireFloat64(sourceFormat);
+    return convert(_encodeFloat64(input));
+  }
+
+  /// Converts between two float64 layouts, returning owned typed samples.
+  ///
+  /// Both formats must use [IccSampleType.float64]; their channel counts and
+  /// alpha layouts determine the input and output component counts.
+  Float64List convertFloat64(Float64List input) {
+    _requireFloat64(sourceFormat);
+    return convertToFloat64(_encodeFloat64(input));
+  }
+
+  /// Converts float64 samples into a caller-owned typed destination.
+  ///
+  /// Both formats must use [IccSampleType.float64]. The buffers must not
+  /// overlap, and [output] must hold exactly the destination component count.
+  /// Endianness is adapted internally without changing the byte-based API.
+  void convertFloat64Into(Float64List input, Float64List output) {
+    _requireFloat64(sourceFormat);
+    _requireFloat64(destinationFormat);
+    if (_overlaps(input, output)) {
+      throw ArgumentError('The output buffer must not overlap the input buffer.');
+    }
+    final Uint8List destination = _encodeFloat64(output);
+    convertInto(_encodeFloat64(input), destination);
+    if (Endian.host != Endian.little) {
+      output.setAll(0, _decodeFloat64(destination));
+    }
+  }
+
+  /// Rejects a typed adapter that disagrees with the configured pixel layout.
+  static void _requireFloat64(IccPixelFormat format) {
+    if (format.sampleType != IccSampleType.float64) {
+      throw StateError('The typed floating adapter requires a float64 pixel format.');
+    }
+  }
+
+  /// Borrows typed samples as bytes, copying only on a big-endian host.
+  static Uint8List _encodeFloat64(Float64List values) {
+    if (Endian.host == Endian.little) {
+      return Uint8List.view(values.buffer, values.offsetInBytes, values.lengthInBytes);
+    }
+    final Uint8List bytes = Uint8List(values.lengthInBytes);
+    final ByteData data = ByteData.sublistView(bytes);
+    for (int index = 0; index < values.length; index++) {
+      data.setFloat64(index * 8, values[index], Endian.little);
+    }
+    return bytes;
+  }
+
+  /// Adopts owned little-endian bytes when endian and alignment permit.
+  static Float64List _decodeFloat64(Uint8List bytes) {
+    if (Endian.host == Endian.little && bytes.offsetInBytes % 8 == 0) {
+      return Float64List.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes ~/ 8);
+    }
+    final Float64List values = Float64List(bytes.lengthInBytes ~/ 8);
+    final ByteData data = ByteData.sublistView(bytes);
+    for (int index = 0; index < values.length; index++) {
+      values[index] = data.getFloat64(index * 8, Endian.little);
+    }
+    return values;
+  }
+
   /// Releases the compiled transform.
   void close() {
     if (_closed) {
@@ -151,7 +230,7 @@ final class IccTransform {
   int _outputLengthFor(Uint8List input) => input.lengthInBytes ~/ sourceFormat.bytesPerPixel * destinationFormat.bytesPerPixel;
 
   /// Whether two views address overlapping bytes of the same buffer.
-  static bool _overlaps(Uint8List first, Uint8List second) =>
+  static bool _overlaps(TypedData first, TypedData second) =>
       first.buffer == second.buffer && first.offsetInBytes < second.offsetInBytes + second.lengthInBytes && second.offsetInBytes < first.offsetInBytes + first.lengthInBytes;
 }
 

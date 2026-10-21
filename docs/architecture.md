@@ -3,6 +3,19 @@
 ChromaLib separates its public Dart contract, platform adapters, and colour
 engine bridge.
 
+Profile data is independent of the engine lifecycle. `IccRgbProfiles` generates
+the existing deterministic RGB export payloads in Dart. `IccProfileMetadata`
+adds bounded v2/v4 tag inspection, descriptions, media endpoints and payload
+fingerprints around an owned `IccProfile`. It does not compile a transform or
+impose application working-space eligibility. Missing or unreadable optional
+metadata is reported as absent; invalid header/table ranges fail explicitly.
+
+The Float64 adapters on `IccTransform` reuse the same byte conversion and
+validation boundary. Typed views are borrowed when their endianness permits;
+outputs remain owned, overlapping input/output is rejected, and big-endian
+hosts stage little-endian bytes. These adapters need no C bridge or WASM ABI
+change and keep the engine's existing precision and transfer-curve semantics.
+
 `IccProfile`, `IccPixelFormat`, and `IccTransformOptions` validate the caller's
 configuration. `IccTransform` owns one platform backend and supplies a
 synchronous buffer conversion once platform initialization is complete.
