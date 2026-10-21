@@ -1,0 +1,179 @@
+{
+  "generator": "Pillow==13.0.0; Little CMS 2.19",
+  "intent": "relativeColorimetric",
+  "blackPointCompensation": false,
+  "files": {
+    "craft-coated-fogra39.icc": {
+      "description": "Coated FOGRA39 (fitted, craft-cms)",
+      "input": [
+        0,
+        0,
+        0,
+        255,
+        64,
+        128,
+        192,
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rgb": [
+        43,
+        43,
+        42,
+        183,
+        129,
+        78,
+        255,
+        255,
+        255
+      ]
+    },
+    "photocraft-coated-cmyk.icc": {
+      "description": "Photocraft Coated CMYK (synthetic, 300% TAC, medium GCR)",
+      "input": [
+        0,
+        0,
+        0,
+        255,
+        64,
+        128,
+        192,
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rgb": [
+        43,
+        43,
+        42,
+        157,
+        104,
+        60,
+        255,
+        255,
+        255
+      ]
+    },
+    "CGATS001Compat-v2-micro.icc": {
+      "description": "uCMY",
+      "input": [
+        0,
+        0,
+        0,
+        255,
+        64,
+        128,
+        192,
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rgb": [
+        35,
+        31,
+        32,
+        173,
+        123,
+        77,
+        255,
+        255,
+        255
+      ]
+    },
+    "sGrey-v2-magic.icc": {
+      "description": "sGry",
+      "input": [
+        0,
+        128,
+        255
+      ],
+      "rgb": [
+        0,
+        0,
+        0,
+        128,
+        128,
+        128,
+        255,
+        255,
+        255
+      ]
+    },
+    "sGrey-v4.icc": {
+      "description": "sGry",
+      "input": [
+        0,
+        128,
+        255
+      ],
+      "rgb": [
+        0,
+        0,
+        0,
+        128,
+        128,
+        128,
+        255,
+        255,
+        255
+      ]
+    },
+    "sRGB-v2-magic.icc": {
+      "description": "sRGB",
+      "input": [
+        0,
+        0,
+        0,
+        128,
+        64,
+        32,
+        255,
+        255,
+        255
+      ],
+      "rgb": [
+        0,
+        0,
+        0,
+        128,
+        64,
+        32,
+        255,
+        255,
+        255
+      ]
+    },
+    "sRGB-v4.icc": {
+      "description": "sRGB",
+      "input": [
+        0,
+        0,
+        0,
+        128,
+        64,
+        32,
+        255,
+        255,
+        255
+      ],
+      "rgb": [
+        0,
+        0,
+        0,
+        128,
+        64,
+        32,
+        255,
+        255,
+        255
+      ]
+    }
+  }
+}
