@@ -1,6 +1,6 @@
 name: chromalib
 description: Fast, typed ICC color transforms for Dart, powered by Little CMS.
-version: 0.1.2
+version: 0.1.3
 homepage: https://github.com/focale-editor/chromalib
 repository: https://github.com/focale-editor/chromalib
 

@@ -1,5 +1,11 @@
 # 📰 ChromaLib changelog
 
+## v0.1.3
+Released on October 21, 2026.
+
+* **FEAT**: Added built-in ICC profiles and metadata parsing. ([#aa469a0](https://github.com/focale-editor/chromalib/commit/aa469a0))
+* **FIX**: Now using a try-catch with fallback for `Uint8List.toJS`. ([#165c7bb](https://github.com/focale-editor/chromalib/commit/165c7bb))
+
 ## v0.1.2
 Released on October 5, 2026.
 
