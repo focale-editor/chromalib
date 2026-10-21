@@ -242,11 +242,13 @@ final class _WebTransformBackend implements TransformBackend {
         // Each bulk operation crosses the JavaScript boundary once. Keeping
         // the views bounded also caps temporary WebAssembly memory.
         _module.heap.set(
-          Uint8List.sublistView(
-            input,
-            sourceStart,
-            sourceStart + sourceLength,
-          ).toJS,
+          _jsBytes(
+            Uint8List.sublistView(
+              input,
+              sourceStart,
+              sourceStart + sourceLength,
+            ),
+          ),
           nativeInput,
         );
         if (_module.apply(
@@ -310,9 +312,22 @@ int _copyToModule(_ChromaModule module, Uint8List? bytes) {
   if (bytes == null) {
     return 0;
   }
+  final JSUint8Array payload = _jsBytes(bytes);
   final int pointer = _allocate(module, bytes.lengthInBytes, 'profile memory');
-  module.heap.set(bytes.toJS, pointer);
+  module.heap.set(payload, pointer);
   return pointer;
+}
+
+/// Borrows ordinary typed arrays and materializes read-only Dart views.
+///
+/// dart2js and DDC cannot cast unmodifiable views to JavaScript typed arrays.
+/// Pixel callers pass bounded chunks, so the fallback cannot copy a full image.
+JSUint8Array _jsBytes(Uint8List bytes) {
+  try {
+    return bytes.toJS;
+  } on TypeError {
+    return Uint8List.fromList(bytes).toJS;
+  }
 }
 
 /// Bulk typed-array operations missing from `dart:js_interop`.
