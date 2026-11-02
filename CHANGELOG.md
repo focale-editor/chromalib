@@ -1,5 +1,10 @@
 # 📰 ChromaLib changelog
 
+## v0.1.4
+Released on November 2, 2026.
+
+* **CHORE**: Updated Little CMS to the latest version. ([#511e536](https://github.com/focale-editor/chromalib/commit/511e536))
+
 ## v0.1.3
 Released on October 21, 2026.
 
