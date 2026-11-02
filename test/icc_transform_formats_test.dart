@@ -239,6 +239,20 @@ void main() {
       })
     >
     cases = [
+      // Matrix-shaper to matrix-shaper: Little CMS 2.19.1 ignored PREMUL_SH
+      // here once the transform was optimized (mm2/Little-CMS#605).
+      (
+        sourceProfile: IccProfile.adobeRgb1998,
+        sourceFormat: IccPixelFormat.premultipliedRgba8,
+        destinationProfile: IccProfile.srgb,
+        destinationFormat: IccPixelFormat.premultipliedRgba8,
+      ),
+      (
+        sourceProfile: IccProfile.srgb,
+        sourceFormat: IccPixelFormat.premultipliedRgba8,
+        destinationProfile: IccProfile.adobeRgb1998,
+        destinationFormat: IccPixelFormat.premultipliedRgba8,
+      ),
       (
         sourceProfile: IccProfile.srgb,
         sourceFormat: IccPixelFormat.premultipliedRgba8,

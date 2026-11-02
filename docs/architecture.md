@@ -54,9 +54,8 @@ gray, or Lab instead hand pixels to Little CMS's integer formatters. RGB
 conversions also take that path when both profiles actually select matrix/TRC
 tags for the requested intent. These formatters join curves and matrices into
 an exact, table-driven transform about ten times faster than the floating path.
-Premultiplied components are divided and multiplied by alpha in the bridge,
-because Little CMS 2.19.1 ignores its premultiplied-alpha flag in optimized
-paths. Lab input and profiles that select a higher-priority classic or floating
+Premultiplied components are divided and multiplied by alpha by Little CMS
+itself through its premultiplied-alpha formatters. Lab input and profiles that select a higher-priority classic or floating
 LUT stay on the floating path. The integer pipeline otherwise introduces
 visible interpolation error in out-of-gamut Lab colours, 16-bit data, and
 lookup-table transforms.

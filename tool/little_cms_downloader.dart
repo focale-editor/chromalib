@@ -7,13 +7,13 @@ import 'package:crypto/crypto.dart';
 import 'package:zcodec/zcodec.dart';
 
 /// Little CMS release compiled by ChromaLib's native build hook.
-const String littleCmsVersion = '2.19.1';
+const String littleCmsVersion = '2.20';
 
 /// File name of the pinned upstream source archive.
 const String _archiveName = 'lcms2-$littleCmsVersion.tar.gz';
 
 /// Expected SHA-256 digest of the pinned upstream source archive.
-const String _archiveSha256 = 'bfc54f7bab59fbc921012014a8032e4cba4abd46db47d46b76416a8c0b2815c8';
+const String _archiveSha256 = '18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9';
 
 /// Maximum permitted compressed archive size.
 const int _maximumArchiveBytes = 32 * 1024 * 1024;
@@ -22,7 +22,7 @@ const int _maximumArchiveBytes = 32 * 1024 * 1024;
 const int _maximumExpandedArchiveBytes = 128 * 1024 * 1024;
 
 /// Upstream location of the pinned source archive.
-final Uri _archiveUri = Uri.parse('https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/$_archiveName');
+final Uri _archiveUri = Uri.parse('https://github.com/mm2/Little-CMS/releases/download/lcms$littleCmsVersion/$_archiveName');
 
 /// Reports whether [directory] contains the Little CMS source layout ChromaLib needs.
 bool hasLittleCmsSource(Directory directory) {

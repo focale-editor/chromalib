@@ -55,11 +55,6 @@ struct chromalib_transform {
   int source_scratch_is_double;
   int destination_scratch_is_double;
   size_t scratch_pixels;
-  /* Straight-alpha copy of premultiplied 8-bit input. Little CMS 2.19.1
-   * ignores PREMUL_SH in optimized 8-bit transforms, so the bridge handles
-   * premultiplication itself. */
-  uint8_t* integer_scratch;
-  size_t integer_scratch_bytes;
   char error[512];
 };
 
@@ -157,17 +152,21 @@ static cmsUInt32Number floating_format(int color_space, int double_precision) {
   }
 }
 
-static cmsUInt32Number integer_8_format(int color_space, int has_alpha) {
+static cmsUInt32Number integer_8_format(int color_space, int has_alpha,
+                                        int premultiplied_alpha) {
+  const cmsUInt32Number premultiplied =
+      has_alpha && premultiplied_alpha ? PREMUL_SH(1) : 0;
   switch (color_space) {
     case CHROMALIB_GRAY:
-      return has_alpha ? TYPE_GRAYA_8 : TYPE_GRAY_8;
+      return has_alpha ? TYPE_GRAYA_8 | premultiplied : TYPE_GRAY_8;
     case CHROMALIB_RGB:
-      return has_alpha ? TYPE_RGBA_8 : TYPE_RGB_8;
+      return has_alpha ? TYPE_RGBA_8 | premultiplied : TYPE_RGB_8;
     case CHROMALIB_LAB:
       /* Little CMS publishes ALab but accepts the same generic formatter with
        * the extra channel after Lab, which matches ChromaLib's alpha-last
        * contract. */
-      return has_alpha ? TYPE_Lab_8 | EXTRA_SH(1) : TYPE_Lab_8;
+      return has_alpha ? TYPE_Lab_8 | EXTRA_SH(1) | premultiplied
+                       : TYPE_Lab_8;
     default:
       return 0;
   }
@@ -622,11 +621,13 @@ chromalib_transform* chromalib_transform_create(
       destination_format = floating_format(
           destination_color_space, result->destination_scratch_is_double);
     } else {
-      /* Premultiplied pixels are converted to straight alpha by the bridge. */
-      source_format = integer_8_format(
-          source_color_space, result->source_has_alpha);
+      /* Little CMS divides and multiplies premultiplied components itself. */
+      source_format = integer_8_format(source_color_space,
+                                       result->source_has_alpha,
+                                       result->source_premultiplied_alpha);
       destination_format = integer_8_format(
-          destination_color_space, result->destination_has_alpha);
+          destination_color_space, result->destination_has_alpha,
+          result->destination_premultiplied_alpha);
       if (result->source_has_alpha) {
         flags |= cmsFLAGS_COPY_ALPHA;
       }
@@ -652,65 +653,6 @@ chromalib_transform* chromalib_transform_create(
 int chromalib_transform_is_valid(const chromalib_transform* transform) {
   return transform != NULL &&
          (transform->identity || transform->transform != NULL);
-}
-
-static int ensure_integer_scratch(chromalib_transform* transform,
-                                  size_t pixel_count) {
-  size_t bytes;
-  if (!multiply_size(pixel_count, transform->source_bytes_per_pixel, &bytes)) {
-    set_error(transform, "Transform scratch-buffer size overflow.");
-    return 0;
-  }
-  if (bytes <= transform->integer_scratch_bytes) {
-    return 1;
-  }
-  uint8_t* scratch = (uint8_t*)realloc(transform->integer_scratch, bytes);
-  if (scratch == NULL) {
-    set_error(transform, "Could not allocate the source transform buffer.");
-    return 0;
-  }
-  transform->integer_scratch = scratch;
-  transform->integer_scratch_bytes = bytes;
-  return 1;
-}
-
-/* Divides premultiplied 8-bit process components by alpha. */
-static void unpremultiply_8(const uint8_t* source, uint8_t* destination,
-                            size_t pixel_count, size_t color_channels) {
-  const size_t stride = color_channels + 1;
-  for (size_t pixel = 0; pixel < pixel_count; ++pixel) {
-    const uint8_t* input = source + pixel * stride;
-    uint8_t* output = destination + pixel * stride;
-    const unsigned alpha = input[color_channels];
-    for (size_t channel = 0; channel < color_channels; ++channel) {
-      unsigned value = 0;
-      if (alpha != 0) {
-        value = (input[channel] * 255u + alpha / 2) / alpha;
-        if (value > 255u) {
-          value = 255u;
-        }
-      }
-      output[channel] = (uint8_t)value;
-    }
-    output[color_channels] = (uint8_t)alpha;
-  }
-}
-
-/* Multiplies straight 8-bit process components by alpha. */
-static void premultiply_8(uint8_t* pixels, size_t pixel_count,
-                          size_t color_channels) {
-  const size_t stride = color_channels + 1;
-  for (size_t pixel = 0; pixel < pixel_count; ++pixel) {
-    uint8_t* components = pixels + pixel * stride;
-    const unsigned alpha = components[color_channels];
-    if (alpha == 255u) {
-      continue;
-    }
-    for (size_t channel = 0; channel < color_channels; ++channel) {
-      components[channel] =
-          (uint8_t)((components[channel] * alpha + 127u) / 255u);
-    }
-  }
 }
 
 static void apply_floating(chromalib_transform* transform,
@@ -880,20 +822,8 @@ int chromalib_transform_apply(chromalib_transform* transform,
     }
     apply_floating(transform, source, destination, pixel_count);
   } else {
-    if (transform->source_premultiplied_alpha) {
-      if (!ensure_integer_scratch(transform, pixel_count)) {
-        return 0;
-      }
-      unpremultiply_8(source, transform->integer_scratch, pixel_count,
-                      transform->source_channels);
-      source = transform->integer_scratch;
-    }
     cmsDoTransform(transform->transform, source, destination,
                    (cmsUInt32Number)pixel_count);
-    if (transform->destination_premultiplied_alpha) {
-      premultiply_8(destination, pixel_count,
-                    transform->destination_channels);
-    }
   }
   transform->error[0] = '\0';
   return 1;
@@ -913,7 +843,6 @@ void chromalib_transform_destroy(chromalib_transform* transform) {
   }
   free(transform->source_scratch);
   free(transform->destination_scratch);
-  free(transform->integer_scratch);
   if (transform->context != NULL) {
     cmsDeleteContext(transform->context);
   }

@@ -13,7 +13,7 @@ void main() {
     await ChromaLib.initialize();
 
     check(ChromaLib.isAvailable).isTrue();
-    check(ChromaLib.backendVersion).startsWith('Little CMS 2.19');
+    check(ChromaLib.backendVersion).startsWith('Little CMS 2.20');
   });
 
   test('round-trips opaque sRGB through Adobe RGB', () {
