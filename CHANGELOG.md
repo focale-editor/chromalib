@@ -1,5 +1,10 @@
 # 📰 ChromaLib changelog
 
+## v0.1.5
+Released on December 25, 2026.
+
+* **REFACTOR**: Switched ICC fingerprints and Little CMS archive checks to hashlib. ([#ede203f](https://github.com/focale-editor/chromalib/commit/ede203f))
+
 ## v0.1.4
 Released on November 2, 2026.
 
