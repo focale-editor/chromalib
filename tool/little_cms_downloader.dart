@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
+import 'package:hashlib/hashlib.dart' show HashDigestSink, sha256;
 import 'package:zcodec/zcodec.dart';
 
 /// Little CMS release compiled by ChromaLib's native build hook.
@@ -457,8 +456,7 @@ Future<String> _download(File destination) async {
     }
 
     final IOSink output = destination.openWrite();
-    final _DigestCollector digests = _DigestCollector();
-    final ByteConversionSink checksum = sha256.startChunkedConversion(digests);
+    final HashDigestSink checksum = sha256.createSink();
     int receivedBytes = 0;
     try {
       await for (final List<int> chunk in response) {
@@ -471,35 +469,12 @@ Future<String> _download(File destination) async {
         output.add(chunk);
         checksum.add(chunk);
       }
+    } finally {
       checksum.close();
       await output.close();
-      final Digest? digest = digests.value;
-      if (digest == null) {
-        throw StateError('The Little CMS checksum was not produced.');
-      }
-      return digest.toString();
-    } on Object {
-      await output.close();
-      rethrow;
     }
+    return checksum.digest().hex();
   } finally {
     client.close(force: true);
   }
-}
-
-/// Receives the single digest emitted by the streaming SHA-256 converter.
-final class _DigestCollector implements Sink<Digest> {
-  /// The digest received from the converter.
-  Digest? value;
-
-  @override
-  void add(Digest data) {
-    if (value != null) {
-      throw StateError('The Little CMS checksum was emitted more than once.');
-    }
-    value = data;
-  }
-
-  @override
-  void close() {}
 }

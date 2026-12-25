@@ -31,8 +31,8 @@ executables:
 
 dependencies:
   code_assets: ^2.1.0
-  crypto: ^3.0.7
   ffi: ^2.2.0
+  hashlib: ^4.2.5
   hooks: ^2.2.0
   native_toolchain_c: ^0.19.5
   web: ^1.1.1

@@ -6,7 +6,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:chromalib/chromalib.dart';
-import 'package:crypto/crypto.dart';
+import 'package:hashlib/hashlib.dart' show sha256;
 import 'package:test/test.dart';
 
 /// Checks external profile metadata and Pillow/Little CMS color references.
@@ -19,7 +19,7 @@ void main() {
     test('ArtCraft $path matches metadata and independent color samples', () {
       final Uint8List bytes = File('$root/$path').readAsBytesSync();
       expect(bytes.length, entry['size']);
-      expect(sha256.convert(bytes).toString(), entry['sha256']);
+      expect(sha256.hex(bytes), entry['sha256']);
       final IccProfileMetadata metadata = IccProfileMetadata.fromBytes(bytes);
       final Map<String, dynamic> oracle = reference[path] as Map<String, dynamic>;
       expect(metadata.bytes, bytes);

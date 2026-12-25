@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:chromalib/src/model/icc_exception.dart';
 import 'package:chromalib/src/model/icc_pixel_format.dart';
 import 'package:chromalib/src/model/icc_profile.dart';
-import 'package:crypto/crypto.dart';
+import 'package:hashlib/hashlib.dart' show sha256;
 
 /// Inspects ICC v2/v4 metadata without initializing a colour engine.
 ///
@@ -33,7 +33,7 @@ final class IccProfileMetadata {
   /// Lowercase SHA-256 of the complete declared payload, excluding trailing data.
   ///
   /// Presentation aliases do not participate in this byte-derived identity.
-  late final String fingerprint = sha256.convert(bytes).toString();
+  late final String fingerprint = sha256.hex(bytes);
 
   /// Owned immutable profile bytes, truncated to the declared ICC length.
   Uint8List get bytes => profile.bytes!;
